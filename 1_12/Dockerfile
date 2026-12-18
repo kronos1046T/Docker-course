@@ -1,22 +1,20 @@
-FROM ubuntu:24.04
+FROM ubuntu
 
-WORKDIR /usr/src/app
+WORKDIR /myapp
 
-RUN apt-get update && apt-get install -y curl && \
-    curl -sL https://deb.nodesource.com/setup_16.x | bash - && \
-    apt-get install -y nodejs
-
-
-COPY package*.json ./
-
-RUN npm install
+RUN apt update
+RUN apt install -y curl
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash
+RUN apt install -y nodejs
 
 COPY . .
 
+RUN npm install
 RUN npm run build
-
 RUN npm install -g serve
 
-EXPOSE 5001
-
 CMD ["serve", "-s", "-l", "5001", "build"]
+
+// Command to build image and run the program
+docker build -t frontend .
+docker run -p 5001:5001 frontend
